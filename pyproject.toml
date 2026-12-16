@@ -1,0 +1,44 @@
+[project]
+name = "airflow-cosmos"
+version = "0.1.0"
+description = "Airflow 3 with Cosmos on the shop's clickstream: a daily DAG lands, audits and publishes a simulated day, then dbt v2 builds it in watcher mode; backfills, a broken delivery and its recovery, and a deadline on the wall clock, on airflow standalone without Docker"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "apache-airflow==3.4.1",
+    "astronomer-cosmos==1.16.0",
+    "clickstream-gen @ git+https://github.com/jjabuk/clickstream-gen@v0.1.0",
+    "dbt==2.0.20",
+    "duckdb==2.0.0",
+    "polars==2.2.0",
+    "pyarrow==26.0.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.5",
+]
+notebooks = [
+    "marimo==0.26.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "notebooks"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# marimo shows the last expression of a cell.
+"notebooks/*" = ["B018"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

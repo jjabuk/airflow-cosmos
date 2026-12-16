@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: stg_clickstream__events
+    description: One row per event that arrived by `as_of`, its first delivery, flagged as a bot or not.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]

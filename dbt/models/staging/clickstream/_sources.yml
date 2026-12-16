@@ -1,0 +1,28 @@
+version: 2
+
+# The clickstream files of clickstream-gen, read where they are: one file per arrival day,
+# data/clickstream/dt=YYYY-MM-DD/events.jsonl. The partition `dt` is the day an event arrived.
+sources:
+  - name: clickstream
+    # The files have no database; a fixed name keeps the source the same in every warehouse.
+    database: files
+    description: The web shop's click events, one JSON line each, as delivered.
+    tables:
+      - name: events
+        description: >
+          Every event as delivered: a page view, a cart change, a search. An event can arrive a
+          day or two after it happened, and some arrive twice.
+        config:
+          meta:
+            # A subquery, because dbt's unit tests DESCRIBE their inputs and DuckDB describes a
+            # query but not a table function. The column types are given, so every version of
+            # DuckDB reads the files the same way (1.5 would guess plain timestamps).
+            external_location: >-
+              (select * from read_json(
+                '{{ var("data_dir", "data") }}/clickstream/dt=*/events.jsonl',
+                hive_partitioning = true, union_by_name = true,
+                columns = {event_id: 'VARCHAR', event_type: 'VARCHAR',
+                  event_ts: 'TIMESTAMPTZ', server_ts: 'TIMESTAMPTZ', cookie_id: 'VARCHAR',
+                  user_id: 'BIGINT', country: 'VARCHAR', device: 'VARCHAR',
+                  user_agent: 'VARCHAR', page_type: 'VARCHAR', page_url: 'VARCHAR',
+                  product_id: 'BIGINT', quantity: 'BIGINT', utm_campaign: 'VARCHAR'}))

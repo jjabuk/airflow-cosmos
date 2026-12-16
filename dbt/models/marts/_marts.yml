@@ -1,0 +1,41 @@
+version: 2
+
+# Both marts have an enforced contract: dbt checks the columns and their types before it builds
+# the table, and a change that breaks them fails the build.
+
+models:
+  - name: fct_page_views
+    description: One row per page view of a human. Incremental, by arrival day.
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: event_id, data_type: varchar, data_tests: [unique, not_null]}
+      - {name: occurred_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: arrived_on, data_type: date, data_tests: [not_null]}
+      - {name: cookie_id, data_type: varchar, data_tests: [not_null]}
+      - {name: user_id, data_type: bigint}
+      - name: page_type
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [home, category, product, cart, checkout]
+      - {name: product_id, data_type: bigint}
+
+  - name: fct_traffic_daily
+    description: One row per day the page views happened on, in UTC.
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: traffic_date
+        data_type: date
+        data_tests:
+          - unique
+          - not_null
+          # The day the build handles has traffic: the marts are not behind the simulated clock.
+          - fresh_as_of:
+              arguments:
+                max_days_behind: 0
+      - {name: page_views, data_type: bigint}
+      - {name: visitors, data_type: bigint}
+      - {name: product_views, data_type: bigint}

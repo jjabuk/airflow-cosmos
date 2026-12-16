@@ -1,0 +1,13 @@
+# Read by `dbt lint`, which is SQLFluff-compatible: the same rule codes, the same file, the same
+# `-- noqa` comments. It renders the dbt Jinja itself, with the `lint` target (no data).
+[sqlfluff]
+dialect = duckdb
+templater = dbt
+max_line_length = 100
+# ST06 asks for plain columns before calculated ones. The models put a session's or a row's key
+# first, then what it is about; reordering them to satisfy a style rule would read worse.
+exclude_rules = ST06
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4

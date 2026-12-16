@@ -1,0 +1,29 @@
+# The shop's page views and daily traffic, built by dbt v2 on DuckDB, one day at a time: the
+# Airflow DAG clickstream_daily runs `dbt build` with `as_of` set to the day it handles.
+name: clickstream
+version: "0.1.0"
+profile: clickstream
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: ["target", "logs"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # The day the build handles: the last arrival day whose files it reads. Airflow passes the
+  # run's logical date; a build by hand takes this default.
+  as_of: "2026-01-25"
+  # Where the published files are. Cosmos runs dbt in a temporary copy of the project, so the
+  # DAG passes an absolute path.
+  data_dir: data
+
+models:
+  clickstream:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

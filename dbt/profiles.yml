@@ -1,0 +1,15 @@
+# One DuckDB file. AIRFLOW_COSMOS_WAREHOUSE is set by the DAG, the Makefile and the notebooks,
+# to an absolute path, since Cosmos runs dbt from a temporary copy of the project.
+clickstream:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('AIRFLOW_COSMOS_WAREHOUSE', 'data/warehouse.duckdb') }}"
+      threads: 4
+      settings:
+        TimeZone: UTC
+    lint:
+      type: duckdb
+      path: ":memory:"
+      threads: 4

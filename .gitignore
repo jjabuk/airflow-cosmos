@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+
+# marimo
+__marimo__/
+
+# generated data and local secrets
+data/
+.env
+
+# OS
+.DS_Store
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Airflow (AIRFLOW_HOME)
+.airflow/
+dbt/.user.yml
