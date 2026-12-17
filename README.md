@@ -6,6 +6,10 @@ DuckDB as of that day, rendered by Astronomer Cosmos in watcher mode. Airflow ru
 `airflow standalone` on the machine itself, with no Docker. The files come from
 [clickstream-gen](https://github.com/jjabuk/clickstream-gen).
 
+Read the notebook without running anything:
+[A backfill, a broken delivery, and its recovery](https://jjabuk.github.io/airflow-cosmos/01_backfill_and_recovery.html),
+run and exported to HTML by `make export`.
+
 ```bash
 make setup         # Airflow, Cosmos, dbt v2, DuckDB, marimo and polars into .venv
 make libduckdb     # Linux only: DuckDB 2.0.0 for dbt (macOS: brew install duckdb)
@@ -95,6 +99,7 @@ dbt/                  staging, two marts with contracts, the fresh_as_of test, p
 src/airflow_cosmos/   landing (land, audit, publish), local (standalone, REST, CLI, logs),
                       alerts (the deadline callback), settings, the versions check
 notebooks/            a marimo notebook, a plain .py file; solutions/ answers the exercise
+docs/                 the notebook run and exported to HTML (make export), served by GitHub Pages
 tests/                the DAG's shape, and the audit against each broken delivery
 scripts/              install_libduckdb.sh (make libduckdb)
 .github/workflows/    make libduckdb check, then make notebooks
